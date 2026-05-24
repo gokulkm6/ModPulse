@@ -1,0 +1,282 @@
+/* ModPulse v1.1.0 — build 2026-05-23 */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import 'tailwindcss';
+
+/* ─── ModPulse Design Tokens ─────────────────────────────────────────────── */
+:root {
+  --mp-bg: #0a0c12;
+  --mp-bg-2: #0f1118;
+  --mp-card: #13161f;
+  --mp-card-2: #1a1d2a;
+  --mp-border: rgba(255, 255, 255, 0.06);
+  --mp-border-2: rgba(255, 255, 255, 0.1);
+
+  --mp-green: #22d3a5;
+  --mp-green-dim: rgba(34, 211, 165, 0.12);
+  --mp-green-glow: rgba(34, 211, 165, 0.3);
+  --mp-amber: #f59e0b;
+  --mp-amber-dim: rgba(245, 158, 11, 0.12);
+  --mp-amber-glow: rgba(245, 158, 11, 0.3);
+  --mp-red: #ef4444;
+  --mp-red-dim: rgba(239, 68, 68, 0.12);
+  --mp-red-glow: rgba(239, 68, 68, 0.3);
+  --mp-orange: #ff4500;
+  --mp-orange-dim: rgba(255, 69, 0, 0.12);
+  --mp-purple: #8b5cf6;
+  --mp-blue: #06b6d4;
+
+  --mp-text: #f0f2f8;
+  --mp-text-2: #a0a8c0;
+  --mp-text-3: #606880;
+
+  --mp-font: 'Inter', system-ui, -apple-system, sans-serif;
+  --mp-radius: 16px;
+  --mp-radius-sm: 10px;
+  --mp-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --mp-shadow-lg: 0 8px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* ─── Reset & Base ───────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  font-family: var(--mp-font);
+  background: var(--mp-bg);
+  color: var(--mp-text);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--mp-border-2); border-radius: 4px; }
+
+/* ─── Keyframe Animations ────────────────────────────────────────────────── */
+@keyframes mp-fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mp-scaleIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mp-pulse-ring {
+  0%   { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes mp-score-draw {
+  from { stroke-dashoffset: 565; }
+  to   { stroke-dashoffset: var(--mp-score-offset, 100); }
+}
+
+@keyframes mp-sparkline-draw {
+  from { stroke-dashoffset: var(--mp-path-length, 1000); }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes mp-bar-grow {
+  from { width: 0; }
+  to   { width: var(--mp-bar-width, 60%); }
+}
+
+@keyframes mp-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes mp-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+@keyframes mp-slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes mp-float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-6px); }
+}
+
+@keyframes mp-gradient-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ─── Background Mesh ────────────────────────────────────────────────────── */
+.mp-bg-mesh {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(34, 211, 165, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(139, 92, 246, 0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 50% 50%, rgba(6, 182, 212, 0.03) 0%, transparent 70%);
+  z-index: 0;
+}
+
+/* ─── Card Styles ────────────────────────────────────────────────────────── */
+.mp-card {
+  background: var(--mp-card);
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius);
+  box-shadow: var(--mp-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mp-card:hover {
+  border-color: var(--mp-border-2);
+  box-shadow: var(--mp-shadow-lg);
+}
+
+.mp-card-glass {
+  background: rgba(19, 22, 31, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius);
+}
+
+/* ─── Status Color Helpers ───────────────────────────────────────────────── */
+.mp-status-healthy { color: var(--mp-green); }
+.mp-status-watch   { color: var(--mp-amber); }
+.mp-status-alert   { color: var(--mp-red); }
+
+.mp-badge-healthy { background: var(--mp-green-dim); color: var(--mp-green); border: 1px solid rgba(34, 211, 165, 0.25); }
+.mp-badge-watch   { background: var(--mp-amber-dim); color: var(--mp-amber); border: 1px solid rgba(245, 158, 11, 0.25); }
+.mp-badge-alert   { background: var(--mp-red-dim);   color: var(--mp-red);   border: 1px solid rgba(239, 68, 68, 0.25); }
+.mp-badge-info    { background: rgba(6, 182, 212, 0.12); color: var(--mp-blue);   border: 1px solid rgba(6, 182, 212, 0.25); }
+
+/* ─── Button Styles ──────────────────────────────────────────────────────── */
+.mp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-family: var(--mp-font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.mp-btn-primary {
+  background: linear-gradient(135deg, var(--mp-green) 0%, #1ab88e 100%);
+  color: #0a0c12;
+}
+.mp-btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px var(--mp-green-glow); }
+.mp-btn-primary:active { transform: translateY(0); }
+
+.mp-btn-ghost {
+  background: var(--mp-border);
+  color: var(--mp-text-2);
+  border: 1px solid var(--mp-border-2);
+}
+.mp-btn-ghost:hover { background: var(--mp-card-2); color: var(--mp-text); }
+
+/* ─── Tab Navigation ─────────────────────────────────────────────────────── */
+.mp-tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--mp-border);
+  border-radius: 50px;
+  padding: 4px;
+}
+
+.mp-tab {
+  flex: 1;
+  padding: 8px 14px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mp-text-3);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.mp-tab.active {
+  background: var(--mp-card-2);
+  color: var(--mp-text);
+  border: 1px solid var(--mp-border-2);
+}
+
+.mp-tab:not(.active):hover { color: var(--mp-text-2); }
+
+/* ─── Animation Utility Classes ──────────────────────────────────────────── */
+.mp-fade-in { animation: mp-fadeIn 0.4s ease both; }
+.mp-scale-in { animation: mp-scaleIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.mp-slide-in-right { animation: mp-slide-in-right 0.35s ease both; }
+
+.mp-stagger-1 { animation-delay: 0.05s; }
+.mp-stagger-2 { animation-delay: 0.10s; }
+.mp-stagger-3 { animation-delay: 0.15s; }
+.mp-stagger-4 { animation-delay: 0.20s; }
+.mp-stagger-5 { animation-delay: 0.25s; }
+
+/* ─── Pulse Ring ─────────────────────────────────────────────────────────── */
+.mp-pulse-ring {
+  position: absolute;
+  border-radius: 50%;
+  animation: mp-pulse-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* ─── Loading Shimmer ────────────────────────────────────────────────────── */
+.mp-shimmer {
+  background: linear-gradient(90deg, var(--mp-card) 25%, var(--mp-card-2) 50%, var(--mp-card) 75%);
+  background-size: 200% 100%;
+  animation: mp-shimmer 1.5s infinite;
+  border-radius: var(--mp-radius-sm);
+}
+
+/* ─── Metric Display ─────────────────────────────────────────────────────── */
+.mp-metric-value {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
+.mp-metric-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--mp-text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* ─── Live indicator dot ─────────────────────────────────────────────────── */
+.mp-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mp-green);
+  animation: mp-blink 2s ease infinite;
+}
+
+/* ─── Trend Arrows ───────────────────────────────────────────────────────── */
+.mp-trend-up   { color: var(--mp-red); }
+.mp-trend-down { color: var(--mp-green); }
+.mp-trend-stable { color: var(--mp-text-3); }
+
+/* ─── Splash-specific ────────────────────────────────────────────────────── */
+.mp-splash-score-ring {
+  animation: mp-score-draw 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+}
+
+.mp-splash-logo {
+  animation: mp-float 4s ease-in-out infinite;
+}
